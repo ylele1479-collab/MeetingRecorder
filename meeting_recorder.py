@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""会议自动录制（MeetingRecorder）正式版 v1.0
+"""会议自动录制（MeetingRecorder）正式版 v1.1
 
 用途：本机参加他人会议时的个人复盘存档（已获会议方明确同意）。
       不做任何“正在录制”提示框/悬浮窗，不注入腾讯会议，不改其进程与设置。
@@ -36,6 +36,25 @@ from ctypes import wintypes as W
 from pathlib import Path
 
 APP_TITLE = "会议自动录制"
+
+
+def _load_env_file():
+    """Optional UTF-8 key=value file next to the script/exe; real env vars take precedence."""
+    base = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+    cfg = base / "meeting_recorder.env"
+    if not cfg.exists():
+        return
+    for line in cfg.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_env_file()
+
+
 def _cfg_path(env_name, default):
     raw = os.environ.get(env_name)
     return Path(raw if raw else default).expanduser()

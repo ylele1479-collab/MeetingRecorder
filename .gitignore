@@ -5,3 +5,7 @@
 __pycache__/
 tmp/
 stop.flag
+meeting_recorder.env
+dist/
+build/
+*.spec
